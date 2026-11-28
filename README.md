@@ -29,8 +29,9 @@ means opening file after file. **KnowledgeBase** is a full-stack SaaS applicatio
 and lets a team ask questions in plain language. Every answer **streams in real time** and **cites the exact
 file, page or sheet** it came from.
 
-I built it end to end: retrieval pipeline, multi-tenant backend, database design, security model, UI/UX,
-and cloud deployment. It started as a proof of concept and became a production-style SaaS with workspaces,
+I built it end to end as an AI/ML engineer: the RAG and LLM pipeline first (parsing, embeddings, hybrid
+retrieval, grounded generation, cost optimisation), then the multi-tenant backend, database design, security
+model, UI/UX and cloud deployment around it. It started as a proof of concept and became a production-style SaaS with workspaces,
 roles, invitations, chat history, usage analytics and an admin console.
 
 | | |
@@ -278,13 +279,20 @@ Every push to `main` redeploys both services automatically.
 
 ## About me
 
-I'm **Vignesh**, a full-stack developer focused on **AI applications and SaaS products**. This project shows
-my ability to:
+I'm **Vignesh**, an **AI/ML Engineer** who builds production LLM applications: retrieval-augmented
+generation, embeddings and vector search, and the systems that serve them reliably. This project shows my
+ability to:
 
-- design and ship an **end-to-end RAG system**, from document parsing and embeddings to hybrid retrieval and LLM generation
-- build **secure, multi-tenant backends** in Python/FastAPI with PostgreSQL
-- create **modern, accessible frontends** in Next.js, React and TypeScript
-- **deploy, debug and optimise** cloud services in production (memory, cost and latency)
+- **design an end-to-end RAG pipeline**: document parsing, chunking strategy, local embedding inference
+  (ONNX / BGE), vector indexing with pgvector (HNSW) and LLM answer generation with grounded citations
+- **improve retrieval quality**: hybrid dense + sparse search fused with Reciprocal Rank Fusion, contextual
+  chunking, structure-aware handling of tabular data, and LLM-based query rewriting for multi-turn chat
+- **make LLMs safe and trustworthy**: answers grounded only in retrieved context, citation enforcement,
+  "no answer" fallbacks, PII masking and prompt-injection guards
+- **optimise inference cost and performance**: token-usage instrumentation per call, reasoning-effort tuning
+  (~6× fewer output tokens on query rewrites), and memory-bounded embedding inference on a 512 MB server
+- **take AI to production**: FastAPI streaming services, multi-tenant data isolation, monitoring dashboards and
+  cloud deployment (Render, Vercel, Supabase), plus a full-stack Next.js product around the model
 
 📫 GitHub: [@VigneshEilik](https://github.com/VigneshEilik)
 <!-- Add your LinkedIn / portfolio / email here, e.g.:
