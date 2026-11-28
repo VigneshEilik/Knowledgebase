@@ -23,5 +23,7 @@ services:
         sync: false
       - key: DATABASE_URL
         sync: false
+      - key: PLATFORM_ADMIN_EMAILS
+        sync: false
       - key: ALLOWED_ORIGINS
         sync: false

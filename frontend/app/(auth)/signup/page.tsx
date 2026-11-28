@@ -13,6 +13,8 @@ import { Alert } from "@/components/ui/alert";
 export default function SignupPage() {
   const { session, configError } = useAuth();
   const router = useRouter();
+  const [fullName, setFullName] = useState("");
+  const [company, setCompany] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -31,7 +33,10 @@ export default function SignupPage() {
     const { data, error } = await getSupabase().auth.signUp({
       email,
       password,
-      options: { emailRedirectTo: `${window.location.origin}/chat` },
+      options: {
+        emailRedirectTo: `${window.location.origin}/chat`,
+        data: { full_name: fullName.trim(), company: company.trim() },
+      },
     });
     setBusy(false);
     if (error) return setError(error.message);
@@ -64,6 +69,18 @@ export default function SignupPage() {
       {configError && <Alert>{configError}</Alert>}
 
       <form onSubmit={submit} className="mt-8 space-y-5">
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Field label="Full name">
+            {(id) => (
+              <Input id={id} required autoComplete="name" maxLength={100} value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Jane Doe" />
+            )}
+          </Field>
+          <Field label="Company">
+            {(id) => (
+              <Input id={id} required autoComplete="organization" maxLength={100} value={company} onChange={(e) => setCompany(e.target.value)} placeholder="Acme Inc." />
+            )}
+          </Field>
+        </div>
         <Field label="Work email">
           {(id) => (
             <Input id={id} type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@company.com" />

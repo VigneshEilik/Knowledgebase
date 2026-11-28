@@ -11,6 +11,7 @@ class Settings(BaseSettings):
     groq_api_key: str = ""
     groq_model: str = "openai/gpt-oss-120b"
     groq_fast_model: str = "openai/gpt-oss-20b"  # rewrites follow-up questions
+    groq_reasoning_effort: str = "low"  # gpt-oss only: low | medium | high (more = slower, more output tokens)
 
     # --- Supabase (auth + Postgres/pgvector) ---
     supabase_url: str = ""
@@ -19,6 +20,7 @@ class Settings(BaseSettings):
 
     # --- App / security ---
     allowed_origins: str = "http://localhost:3000"  # comma-separated
+    platform_admin_emails: str = ""  # comma-separated: who can open the platform Admin console
     chat_rate_per_minute: int = 20
     upload_rate_per_minute: int = 30
 
@@ -38,6 +40,10 @@ class Settings(BaseSettings):
     @property
     def origins(self) -> list[str]:
         return [o.strip().rstrip("/") for o in self.allowed_origins.split(",") if o.strip()]
+
+    @property
+    def platform_admins(self) -> set[str]:
+        return {e.strip().lower() for e in self.platform_admin_emails.split(",") if e.strip()}
 
 
 @lru_cache

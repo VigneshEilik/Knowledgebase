@@ -7,6 +7,7 @@ import json
 import logging
 import re
 import uuid
+from types import SimpleNamespace
 
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
@@ -18,6 +19,7 @@ from app.models.schemas import ChatRequest
 from app.ratelimit import check_rate
 from app.repositories import conversations as conv_repo
 from app.repositories import documents as doc_repo
+from app.repositories import usage as usage_repo
 from app.retrieval.retriever import retrieve
 from app.workspace import WorkspaceCtx, get_ctx
 
@@ -57,14 +59,19 @@ def chat_stream(body: ChatRequest, ctx: WorkspaceCtx = Depends(get_ctx)):
     history = conv_repo.recent_messages(conv["id"], settings.history_turns)
     conv_repo.add_message(conv["id"], "user", question)
 
+    def track(kind: str, model: str, usage) -> None:
+        usage_repo.record(ctx.workspace_id, ctx.user.id, conv["id"], kind, model, usage)
+
     def events():
         parts: list[str] = []
         sources: list[dict] = []
         saved = False
+        answer_usage: dict = {}
+        prompt_chars = 0
         try:
             yield _sse("meta", {"conversation_id": conv["id"], "title": conv["title"]})
 
-            search_query = rewrite_question(question, history)
+            search_query = rewrite_question(question, history, on_usage=lambda m, u: track("rewrite", m, u))
             chunks = retrieve(ctx, search_query, settings.top_k)
             if not chunks:
                 answer = _NO_DOCS if doc_repo.count_ready(ctx) == 0 else _NOT_FOUND
@@ -83,9 +90,13 @@ def chat_stream(body: ChatRequest, ctx: WorkspaceCtx = Depends(get_ctx)):
                     "snippet": text[:400] + ("…" if len(text) > 400 else ""), "score": c.score,
                 })
 
-            for delta in stream_answer(question, contexts, history):
+            prompt_chars = sum(len(t) for *_, t in contexts) + sum(len(m["content"]) for m in history) + len(question)
+            for delta in stream_answer(question, contexts, history, usage_out=answer_usage):
                 parts.append(delta)
                 yield _sse("delta", {"text": delta})
+            if "usage" in answer_usage:
+                track("answer", answer_usage["model"], answer_usage["usage"])
+                answer_usage["recorded"] = True
 
             answer = clean_answer("".join(parts))
             cited = {int(n) for n in re.findall(r"\[(\d+)\]", answer)}
@@ -109,6 +120,13 @@ def chat_stream(body: ChatRequest, ctx: WorkspaceCtx = Depends(get_ctx)):
                     conv_repo.add_message(conv["id"], "assistant", clean_answer("".join(parts)) + "\n\n*(stopped)*", sources)
                 except Exception:
                     log.exception("Could not save partial answer")
+            # Stream cut before Groq's final usage chunk: record an estimate (~4 chars per token).
+            if "model" in answer_usage and not answer_usage.get("recorded") and parts:
+                track("answer", answer_usage["model"], SimpleNamespace(
+                    prompt_tokens=prompt_chars // 4 + 300,  # + system prompt
+                    completion_tokens=len("".join(parts)) // 4,
+                    completion_tokens_details=None,
+                ))
 
     return StreamingResponse(
         events(),

@@ -8,6 +8,18 @@ export function formatBytes(bytes: number) {
   return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }
 
+const compactFmt = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
+const fullFmt = new Intl.NumberFormat("en");
+
+/** 1234 -> "1.2K", 3400000 -> "3.4M" */
+export function compact(n: number) {
+  return compactFmt.format(n);
+}
+
+export function fullNumber(n: number) {
+  return fullFmt.format(n);
+}
+
 export function timeAgo(iso: string) {
   const seconds = Math.round((Date.now() - new Date(iso).getTime()) / 1000);
   if (seconds < 60) return "just now";

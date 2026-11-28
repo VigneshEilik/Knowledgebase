@@ -1,7 +1,8 @@
 """The active workspace: settings, members and invites."""
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from app.models.schemas import InviteCreate, InviteOut, MembersOut, RoleUpdate, WorkspaceUpdate
+from app.repositories import usage as usage_repo
 from app.repositories import workspaces as ws_repo
 from app.workspace import WorkspaceCtx, get_ctx, require_admin
 
@@ -20,6 +21,12 @@ def delete_workspace(ctx: WorkspaceCtx = Depends(get_ctx)):
     if len(ws_repo.list_for_user(ctx.user.id)) <= 1:
         raise HTTPException(400, "You can't delete your only workspace")
     ws_repo.delete_workspace(ctx.workspace_id)
+
+
+@router.get("/usage")
+def workspace_usage(days: int = Query(30, ge=1, le=365), ctx: WorkspaceCtx = Depends(require_admin)):
+    """Token usage of this workspace, per member and per day (workspace admins/owner)."""
+    return usage_repo.workspace_usage(ctx.workspace_id, days)
 
 
 @router.get("/members", response_model=MembersOut)

@@ -1,6 +1,6 @@
 "use client";
 
-import { FileText, MessageSquare, Plus, Settings, Trash2, Users } from "lucide-react";
+import { FileText, MessageSquare, Plus, Settings, ShieldCheck, Trash2, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
@@ -24,7 +24,7 @@ export default function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   const router = useRouter();
   const toast = useToast();
-  const { conversations, reloadConversations } = useWorkspace();
+  const { me, conversations, reloadConversations } = useWorkspace();
   const [toDelete, setToDelete] = useState<Conversation | null>(null);
 
   return (
@@ -49,7 +49,7 @@ export default function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
       </div>
 
       <div className="mt-4 space-y-0.5 px-3">
-        {NAV.map((item) => {
+        {[...NAV, ...(me?.is_platform_admin ? [{ href: "/admin", label: "Platform admin", icon: ShieldCheck }] : [])].map((item) => {
           const active = pathname.startsWith(item.href);
           return (
             <Link

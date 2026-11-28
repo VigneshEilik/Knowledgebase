@@ -18,6 +18,7 @@ class MeOut(BaseModel):
     id: str
     email: str
     workspaces: list[WorkspaceOut]
+    is_platform_admin: bool = False
 
 
 class WorkspaceCreate(BaseModel):

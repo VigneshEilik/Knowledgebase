@@ -6,12 +6,15 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { Field, Input, PasswordInput } from "@/components/ui/input";
-import { Card, PageHeader } from "@/components/ui/misc";
-import { api } from "@/lib/api";
+import { useAuth } from "@/components/AuthProvider";
+import UsageChart from "@/components/usage/UsageChart";
+import { RangePicker, StatTile } from "@/components/usage/StatTile";
+import { Card, PageHeader, Spinner } from "@/components/ui/misc";
+import { api, type WorkspaceUsage } from "@/lib/api";
 import { getSupabase } from "@/lib/supabase";
 import { applyTheme, getThemePref, type ThemePref } from "@/lib/theme";
 import { useToast } from "@/lib/toast";
-import { cn } from "@/lib/utils";
+import { cn, fullNumber, timeAgo } from "@/lib/utils";
 import { isAdminRole, useWorkspace } from "@/lib/workspace";
 
 function Section({ title, description, children }: { title: string; description: string; children: React.ReactNode }) {
@@ -22,6 +25,112 @@ function Section({ title, description, children }: { title: string; description:
         <p className="mt-1 text-sm text-muted">{description}</p>
       </div>
       <div>{children}</div>
+    </Card>
+  );
+}
+
+function ProfileForm() {
+  const { session } = useAuth();
+  const toast = useToast();
+  const meta = (session?.user.user_metadata ?? {}) as { full_name?: string; company?: string };
+  const [fullName, setFullName] = useState(meta.full_name ?? "");
+  const [company, setCompany] = useState(meta.company ?? "");
+  const [saving, setSaving] = useState(false);
+  const changed = fullName.trim() !== (meta.full_name ?? "") || company.trim() !== (meta.company ?? "");
+
+  return (
+    <form
+      className="space-y-4"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        setSaving(true);
+        const { error } = await getSupabase().auth.updateUser({ data: { full_name: fullName.trim(), company: company.trim() } });
+        setSaving(false);
+        if (error) toast.error(error.message);
+        else toast.success("Profile updated");
+      }}
+    >
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Full name">
+          {(id) => <Input id={id} value={fullName} maxLength={100} onChange={(e) => setFullName(e.target.value)} autoComplete="name" />}
+        </Field>
+        <Field label="Company">
+          {(id) => <Input id={id} value={company} maxLength={100} onChange={(e) => setCompany(e.target.value)} autoComplete="organization" />}
+        </Field>
+      </div>
+      <Button type="submit" variant="outline" loading={saving} disabled={!changed}>
+        Save profile
+      </Button>
+    </form>
+  );
+}
+
+function WorkspaceUsageSection() {
+  const toast = useToast();
+  const [days, setDays] = useState(30);
+  const [data, setData] = useState<WorkspaceUsage | null>(null);
+
+  useEffect(() => {
+    setData(null);
+    api
+      .workspaceUsage(days)
+      .then(setData)
+      .catch((e) => toast.error((e as Error).message));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [days]);
+
+  return (
+    <Card className="p-6">
+      <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className="font-semibold">AI usage</h2>
+          <p className="mt-1 text-sm text-muted">Tokens used by this workspace&apos;s questions. Visible to owners and admins.</p>
+        </div>
+        <RangePicker value={days} onChange={setDays} />
+      </div>
+      {!data ? (
+        <div className="flex justify-center py-10">
+          <Spinner className="size-6" />
+        </div>
+      ) : (
+        <>
+          <div className="grid grid-cols-3 gap-3">
+            <StatTile label="Input tokens" value={data.totals.input_tokens} />
+            <StatTile label="Output tokens" value={data.totals.output_tokens} />
+            <StatTile label="LLM calls" value={data.totals.requests} raw />
+          </div>
+          <div className="mt-5">
+            <UsageChart data={data.daily} />
+          </div>
+          <div className="mt-5 overflow-x-auto rounded-lg border border-border">
+            <table className="w-full min-w-[480px] text-sm">
+              <thead className="bg-surface-2/50 text-left text-xs text-muted">
+                <tr>
+                  <th className="px-3 py-2 font-medium">Member</th>
+                  <th className="px-3 py-2 text-right font-medium">Input</th>
+                  <th className="px-3 py-2 text-right font-medium">Output</th>
+                  <th className="px-3 py-2 text-right font-medium">Calls</th>
+                  <th className="px-3 py-2 font-medium">Last used</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border tabular-nums">
+                {data.members.map((m) => (
+                  <tr key={m.user_id}>
+                    <td className="px-3 py-2">
+                      <span className="block truncate">{m.email}</span>
+                      <span className="text-xs text-muted capitalize">{m.role}</span>
+                    </td>
+                    <td className="px-3 py-2 text-right">{fullNumber(m.input_tokens)}</td>
+                    <td className="px-3 py-2 text-right">{fullNumber(m.output_tokens)}</td>
+                    <td className="px-3 py-2 text-right">{fullNumber(m.requests)}</td>
+                    <td className="px-3 py-2 text-muted">{m.last_used ? timeAgo(m.last_used) : "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
     </Card>
   );
 }
@@ -74,6 +183,8 @@ export default function SettingsPage() {
         </form>
       </Section>
 
+      {isAdmin && workspace && <WorkspaceUsageSection key={workspace.id} />}
+
       <Section title="Appearance" description="Choose how the app looks on this device.">
         <div className="grid grid-cols-3 gap-3">
           {(
@@ -103,6 +214,8 @@ export default function SettingsPage() {
       <Section title="Account" description="Your sign-in details.">
         <div className="space-y-4">
           <Field label="Email">{(id) => <Input id={id} value={me?.email ?? ""} disabled />}</Field>
+          <ProfileForm />
+          <div className="h-px bg-border" />
           <form
             className="space-y-4"
             onSubmit={async (e) => {

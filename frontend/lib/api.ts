@@ -15,6 +15,62 @@ export interface Me {
   id: string;
   email: string;
   workspaces: Workspace[];
+  is_platform_admin: boolean;
+}
+
+export interface DailyUsage {
+  date: string;
+  input_tokens: number;
+  output_tokens: number;
+  requests: number;
+}
+export interface UsageTotals {
+  input_tokens: number;
+  output_tokens: number;
+  requests: number;
+}
+export interface WorkspaceUsage {
+  days: number;
+  totals: UsageTotals;
+  daily: DailyUsage[];
+  members: (UsageTotals & { user_id: string; email: string; role: Role; last_used: string | null })[];
+}
+export interface AdminWorkspaceRow extends UsageTotals {
+  id: string;
+  name: string;
+  created_at: string;
+  owner_email: string | null;
+  members: number;
+  documents: number;
+  conversations: number;
+  all_time_input_tokens: number;
+  all_time_output_tokens: number;
+  last_used: string | null;
+}
+export interface AdminUserRow extends UsageTotals {
+  id: string;
+  email: string;
+  full_name: string | null;
+  company: string | null;
+  provider: string;
+  email_confirmed: boolean;
+  created_at: string;
+  last_sign_in_at: string | null;
+  workspaces: { id: string; name: string; role: Role }[];
+}
+export interface AdminOverview {
+  days: number;
+  totals: UsageTotals & {
+    users: number;
+    new_users: number;
+    workspaces: number;
+    documents: number;
+    conversations: number;
+    questions: number;
+  };
+  daily: DailyUsage[];
+  workspaces: AdminWorkspaceRow[];
+  users: AdminUserRow[];
 }
 export interface Member {
   user_id: string;
@@ -124,6 +180,9 @@ export const api = {
   createWorkspace: (name: string) => request<Workspace>("/workspaces", json("POST", { name })),
   renameWorkspace: (name: string) => request<void>("/workspace", json("PATCH", { name })),
   deleteWorkspace: () => request<void>("/workspace", { method: "DELETE" }),
+
+  workspaceUsage: (days: number) => request<WorkspaceUsage>(`/workspace/usage?days=${days}`),
+  adminOverview: (days: number) => request<AdminOverview>(`/admin/overview?days=${days}`),
 
   members: () => request<{ members: Member[]; invites: Invite[] }>("/workspace/members"),
   invite: (email: string, role: "admin" | "member") => request<Invite>("/workspace/invites", json("POST", { email, role })),
