@@ -55,7 +55,7 @@ def store_chunks(document_id: str, chunks: list[Chunk], vectors: list[list[float
                 [
                     (document_id, doc["workspace_id"], doc["owner_id"], doc["visibility"],
                      c.index, c.content, Jsonb(c.metadata), _vec(v))
-                    for c, v in zip(chunks, vectors)
+                    for c, v in zip(chunks, vectors, strict=True)
                 ],
             )
         conn.execute(

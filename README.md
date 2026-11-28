@@ -7,6 +7,8 @@ accurate, cited answers in seconds.**
 
 [**Live demo →**](https://knowledgebase-six-sepia.vercel.app)
 
+[![CI](https://github.com/VigneshEilik/Knowledgebase/actions/workflows/ci.yml/badge.svg)](https://github.com/VigneshEilik/Knowledgebase/actions/workflows/ci.yml)
+
 ![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
 ![Next.js](https://img.shields.io/badge/Next.js-15-000000?logo=nextdotjs&logoColor=white)
@@ -129,7 +131,7 @@ These are the design decisions I'd point a reviewer to:
 | **AI / RAG** | fastembed (ONNX, `BAAI/bge-small-en-v1.5`), pgvector (HNSW index), Postgres full-text search, Groq API |
 | **Document parsing** | pdfplumber, python-docx, pandas + openpyxl |
 | **Auth and data** | Supabase Auth (email + password, confirmation, password reset), Supabase Postgres |
-| **DevOps** | Vercel (frontend), Render Blueprint as infrastructure-as-code (backend), auto-deploy on push to `main`, custom SMTP for auth emails |
+| **DevOps** | GitHub Actions CI, Vercel (frontend), Render Blueprint as infrastructure-as-code (backend), auto-deploy on push to `main`, custom SMTP for auth emails |
 | **Testing** | pytest unit tests (parsing, chunking, PII masking), plus end-to-end API checks against Supabase + Groq during development |
 
 ---
@@ -198,6 +200,25 @@ frontend/
   lib/                   typed API client (REST + SSE), workspace state, theme, toasts
 render.yaml              infrastructure-as-code for the backend
 ```
+
+---
+
+## CI/CD
+
+```mermaid
+flowchart LR
+    A[git push / pull request] --> B[GitHub Actions CI]
+    B --> C[Backend: ruff lint → pytest → import check]
+    B --> D[Frontend: npm ci → tsc type check → next build]
+    C & D -->|all green| E[Render: deploy API]
+    C & D -->|all green| F[Vercel: deploy web app]
+```
+
+- **Continuous integration:** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every push and pull request
+  to `main`. Two parallel jobs with dependency caching, no secrets required.
+- **Continuous deployment:** Render (backend, defined in [`render.yaml`](render.yaml)) and Vercel (frontend) deploy
+  automatically from `main`.
+- **Code quality:** [`ruff`](backend/ruff.toml) for linting and import order, strict TypeScript, pytest.
 
 ---
 

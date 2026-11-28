@@ -1,0 +1,13 @@
+target-version = "py311"
+line-length = 120
+
+[lint]
+# pycodestyle errors, pyflakes, import sorting, bugbear, pyupgrade, simplify
+select = ["E", "F", "I", "B", "UP", "SIM"]
+ignore = [
+  "E501",  # long SQL strings / messages are fine; formatting is not enforced here
+  "B008",  # FastAPI's dependency-injection idiom: `x = Depends(...)` in signatures
+]
+
+[lint.isort]
+known-first-party = ["app"]

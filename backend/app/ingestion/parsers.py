@@ -4,6 +4,7 @@ Each parser returns a list of Sections. A Section is a piece of text plus where 
 from (page / sheet), so answers can cite the exact location.
 """
 import io
+import math
 from dataclasses import dataclass, field
 
 SUPPORTED_EXTENSIONS = {".pdf", ".docx", ".xlsx", ".xlsm", ".csv"}
@@ -83,8 +84,8 @@ def _rows_to_text(df) -> str:
     columns = [str(c).strip() for c in df.columns]
     for row_number, row in enumerate(df.itertuples(index=False), start=2):  # row 1 = header
         parts = []
-        for col, value in zip(columns, row):
-            if value is None or (isinstance(value, float) and value != value):  # skip NaN
+        for col, value in zip(columns, row, strict=True):
+            if value is None or (isinstance(value, float) and math.isnan(value)):
                 continue
             sval = str(value).strip()
             if not sval:
