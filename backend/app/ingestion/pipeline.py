@@ -1,5 +1,7 @@
 """parse -> chunk -> embed -> store. Runs in the background after the upload request returns."""
+import gc
 import logging
+import threading
 
 from app.config import get_settings
 from app.ingestion.chunker import build_chunks
@@ -8,6 +10,8 @@ from app.repositories import documents as doc_repo
 from app.retrieval.embedder import embed_passages
 
 log = logging.getLogger("pocrag.ingestion")
+
+_index_lock = threading.Lock()
 
 _MAGIC = {".pdf": b"%PDF", ".docx": b"PK", ".xlsx": b"PK", ".xlsm": b"PK"}
 
@@ -24,10 +28,20 @@ def validate_file(filename: str, data: bytes) -> None:
 
 
 def process_document(document_id: str, filename: str, data: bytes) -> None:
+    # Index one document at a time: several uploads in parallel can exceed the memory of
+    # small instances (Render free = 512 MB) and crash the server. Others wait their turn.
+    with _index_lock:
+        _process(document_id, filename, data)
+        del data
+        gc.collect()
+
+
+def _process(document_id: str, filename: str, data: bytes) -> None:
     settings = get_settings()
     try:
         sections = parse_file(filename, data)
         chunks = build_chunks(filename, sections, settings.chunk_size, settings.chunk_overlap)
+        del sections
         if not chunks:
             raise EmptyDocumentError(
                 "No text found. Scanned/image-only PDFs need OCR, which is not supported yet."

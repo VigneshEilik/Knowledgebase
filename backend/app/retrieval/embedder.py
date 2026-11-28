@@ -16,12 +16,16 @@ def get_model():
                 from fastembed import TextEmbedding
 
                 s = get_settings()
-                _model = TextEmbedding(model_name=s.embedding_model, cache_dir=s.fastembed_cache_dir)
+                # threads=1 keeps ONNX Runtime's memory small (Render free plan: 512 MB)
+                _model = TextEmbedding(
+                    model_name=s.embedding_model, cache_dir=s.fastembed_cache_dir, threads=s.embedding_threads
+                )
     return _model
 
 
 def embed_passages(texts: list[str]) -> list[list[float]]:
-    vectors = [v.tolist() for v in get_model().passage_embed(texts, batch_size=32)]
+    batch = get_settings().embedding_batch_size
+    vectors = [v.tolist() for v in get_model().passage_embed(texts, batch_size=batch)]
     expected = get_settings().embedding_dim
     if vectors and len(vectors[0]) != expected:
         raise RuntimeError(

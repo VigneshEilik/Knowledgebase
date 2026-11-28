@@ -26,6 +26,8 @@ class Settings(BaseSettings):
     embedding_model: str = "BAAI/bge-small-en-v1.5"
     embedding_dim: int = 384
     fastembed_cache_dir: str = ".cache/fastembed"
+    embedding_threads: int = 1  # raise on bigger servers for faster indexing
+    embedding_batch_size: int = 8  # small batches keep peak memory low
     chunk_size: int = 1200  # characters
     chunk_overlap: int = 150  # characters
     top_k: int = 5

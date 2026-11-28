@@ -73,11 +73,12 @@ def mark_failed(document_id: str, error: str) -> None:
 
 
 def fail_interrupted() -> int:
-    """At startup: documents left 'processing' by a restart can never finish."""
+    """At startup: documents left 'processing' by a crash/restart can never finish.
+    (Single backend instance: at startup nothing else can be indexing.)"""
     with get_pool().connection() as conn:
         cur = conn.execute(
-            "UPDATE documents SET status = 'failed', error = 'Processing was interrupted by a server restart. Please upload again.' "
-            "WHERE status = 'processing' AND created_at < now() - interval '1 minute'"
+            "UPDATE documents SET status = 'failed', error = 'Indexing was interrupted by a server restart. Please upload it again.' "
+            "WHERE status = 'processing'"
         )
         return cur.rowcount
 
