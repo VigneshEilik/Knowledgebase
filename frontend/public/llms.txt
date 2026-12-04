@@ -1,0 +1,10 @@
+# KnowledgeBase — Answers from your team's documents
+
+> Upload PDFs, Word and Excel files and get accurate, cited answers in seconds. Private by design, built for teams.
+
+## Pages
+
+- [KnowledgeBase — Answers from your team's documents](https://knowledgebase-six-sepia.vercel.app/): Upload PDFs, Word and Excel files and get accurate, cited answers in seconds. Private by design, built for teams.
+- [KnowledgeBase — Answers from your team's documents](https://knowledgebase-six-sepia.vercel.app/login): Upload PDFs, Word and Excel files and get accurate, cited answers in seconds. Private by design, built for teams.
+- [KnowledgeBase — Answers from your team's documents](https://knowledgebase-six-sepia.vercel.app/signup): Upload PDFs, Word and Excel files and get accurate, cited answers in seconds. Private by design, built for teams.
+- [KnowledgeBase — Answers from your team's documents](https://knowledgebase-six-sepia.vercel.app/forgot-password): Upload PDFs, Word and Excel files and get accurate, cited answers in seconds. Private by design, built for teams.
