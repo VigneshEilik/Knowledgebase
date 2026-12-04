@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import {
   ArrowRight,
   FileSpreadsheet,
@@ -15,6 +16,28 @@ import Link from "next/link";
 import { Logo } from "@/components/ui/misc";
 import { APP_NAME } from "@/lib/config";
 
+const PAGE_TITLE = "Team Knowledge Base from Documents | KnowledgeBase";
+const PAGE_DESCRIPTION =
+  "Build a team knowledge base from documents. Upload PDF, Word and Excel files, ask in plain language and get answers with citations to the source.";
+
+export const metadata: Metadata = {
+  title: { absolute: PAGE_TITLE },
+  description: PAGE_DESCRIPTION,
+  alternates: { canonical: "/" },
+  openGraph: {
+    title: PAGE_TITLE,
+    description: PAGE_DESCRIPTION,
+    url: "/",
+    type: "website",
+    siteName: APP_NAME,
+  },
+  twitter: {
+    card: "summary",
+    title: PAGE_TITLE,
+    description: PAGE_DESCRIPTION,
+  },
+};
+
 const FEATURES = [
   { icon: FileSpreadsheet, title: "PDF, Word & Excel", text: "Drop in policies, contracts, handbooks and spreadsheets. Every row and page becomes searchable." },
   { icon: Quote, title: "Cited answers", text: "Every answer links to the exact file, page or sheet it came from, so you can verify in one click." },
@@ -30,9 +53,50 @@ const STEPS = [
   { icon: MessageSquareText, title: "Ask", text: "Ask in plain language and get a concise answer with citations." },
 ];
 
+const FAQ = [
+  {
+    question: "Which files can I upload?",
+    answer:
+      "You can upload PDF, Word and Excel files, such as policies, contracts, handbooks and spreadsheets. Every row and page becomes searchable.",
+  },
+  {
+    question: "How do I know where an answer came from?",
+    answer:
+      "Every answer links to the exact file, page or sheet it came from, so you can verify it in one click.",
+  },
+  {
+    question: "Are my documents kept private?",
+    answer:
+      "Documents are indexed on our servers and only the few relevant passages reach the AI, with personal data masked. Private files are visible only to their uploader.",
+  },
+];
+
+const PAGE_JSON_LD = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://knowledgebase-six-sepia.vercel.app/#webpage",
+      url: "https://knowledgebase-six-sepia.vercel.app/",
+      name: PAGE_TITLE,
+      description: PAGE_DESCRIPTION,
+      inLanguage: "en",
+    },
+    {
+      "@type": "FAQPage",
+      mainEntity: FAQ.map((item) => ({
+        "@type": "Question",
+        name: item.question,
+        acceptedAnswer: { "@type": "Answer", text: item.answer },
+      })),
+    },
+  ],
+};
+
 export default function LandingPage() {
   return (
     <div className="min-h-dvh overflow-x-hidden">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(PAGE_JSON_LD) }} />
       {/* Nav */}
       <header className="sticky top-0 z-30 border-b border-border/60 bg-bg/80 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4 sm:px-6">
@@ -43,6 +107,7 @@ export default function LandingPage() {
             <a href="#features" className="hover:text-fg">Features</a>
             <a href="#how" className="hover:text-fg">How it works</a>
             <a href="#security" className="hover:text-fg">Security</a>
+            <a href="#faq" className="hover:text-fg">FAQ</a>
           </nav>
           <div className="ml-auto flex items-center gap-2">
             <Link href="/login" className="rounded-lg px-3 py-2 text-sm font-medium text-muted hover:text-fg">
@@ -70,7 +135,7 @@ export default function LandingPage() {
             <span className="bg-gradient-to-r from-indigo-500 to-violet-500 bg-clip-text text-transparent">in seconds</span>
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-base text-muted text-balance sm:text-lg">
-            Upload policies, handbooks and spreadsheets. Ask questions in plain language and get accurate answers with
+            Create a team knowledge base from documents you already have. Upload policies, handbooks and spreadsheets. Ask questions in plain language and get accurate answers with
             citations to the exact page or sheet.
           </p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
@@ -190,6 +255,21 @@ export default function LandingPage() {
               </li>
             ))}
           </ul>
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section id="faq" className="py-20">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6">
+          <h2 className="text-center text-3xl font-semibold tracking-tight">Team knowledge base from documents: common questions</h2>
+          <div className="mt-12 space-y-4">
+            {FAQ.map((item) => (
+              <div key={item.question} className="rounded-2xl border border-border bg-surface p-6 shadow-sm">
+                <h3 className="font-semibold">{item.question}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-muted">{item.answer}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
