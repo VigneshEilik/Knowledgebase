@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://knowledgebase-six-sepia.vercel.app/sitemap.xml
