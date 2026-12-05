@@ -84,6 +84,8 @@ const PAGE_JSON_LD = {
     },
     {
       "@type": "FAQPage",
+      "@id": "https://knowledgebase-six-sepia.vercel.app/#faq",
+      mainEntityOfPage: { "@id": "https://knowledgebase-six-sepia.vercel.app/#webpage" },
       mainEntity: FAQ.map((item) => ({
         "@type": "Question",
         name: item.question,

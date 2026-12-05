@@ -15,8 +15,9 @@ const DEFAULT_DESCRIPTION =
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: DEFAULT_TITLE, template: `%s · ${APP_NAME}` },
+  title: { default: DEFAULT_TITLE, template: `%s | ${APP_NAME}` },
   description: DEFAULT_DESCRIPTION,
+  applicationName: APP_NAME,
   alternates: { canonical: "./" },
   openGraph: {
     title: DEFAULT_TITLE,
@@ -44,6 +45,7 @@ const structuredData = [
   {
     "@context": "https://schema.org",
     "@type": "Organization",
+    "@id": `${SITE_URL}/#organization`,
     name: APP_NAME,
     url: SITE_URL,
     description: DEFAULT_DESCRIPTION,
@@ -51,10 +53,12 @@ const structuredData = [
   {
     "@context": "https://schema.org",
     "@type": "WebSite",
+    "@id": `${SITE_URL}/#website`,
     name: APP_NAME,
     url: SITE_URL,
     description: DEFAULT_DESCRIPTION,
     inLanguage: "en",
+    publisher: { "@id": `${SITE_URL}/#organization` },
   },
 ];
 
